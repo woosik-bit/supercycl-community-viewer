@@ -238,6 +238,7 @@ table{font-size:13px;min-width:720px}th{font-size:12px;height:43px;background:#f
  .inline-position-data>div:last-child{grid-column:1/-1}.inline-position-data>div:last-child:has(.muted){display:none}.inline-position-data>div:last-child dt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
  .inline-position-data>div:last-child dd{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}.inline-position-data dd small{margin:0}
 }
+.reported-message{margin:0;padding:14px 16px;border-left:3px solid #c9d6c2;background:#f5f7f1;border-radius:0 9px 9px 0;font-size:13px;line-height:1.75;color:#334f35;white-space:pre-wrap;word-break:break-word}.reported-message .pill{vertical-align:1px}.report-notes{display:grid;gap:8px;margin:0;padding:0;list-style:none}.report-notes li{padding:11px 14px;border:1px solid var(--line);border-radius:9px;font-size:12px;line-height:1.7;color:#3d4d43;word-break:break-word}.detail-hint{margin-top:9px;font-size:11px;line-height:1.7;color:var(--muted)}.detail-count{font-weight:500;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -336,7 +337,7 @@ table{font-size:13px;min-width:720px}th{font-size:12px;height:43px;background:#f
       <div class="section-heading"><h2 id="overviewFocusTitle">확인이 필요한 항목</h2><span>대기 신고와 주의 멤버</span></div>
       <div class="overview-focus">
         <article class="panel">
-          <div class="panel-heading"><div><h3>검토 대기 신고 <span id="queueCount"></span></h3><p>접수·검토 중인 신고를 접수 오래된 순으로 표시합니다.</p></div><button class="text-button" data-shortcut="reports">목록 보기 <svg><use href="#i-chevron"/></svg></button></div>
+          <div class="panel-heading"><div><h3>미처리 신고 <span id="queueCount"></span></h3><p>미처리 신고를 접수 오래된 순으로 표시합니다.</p></div><button class="text-button" data-shortcut="reports">목록 보기 <svg><use href="#i-chevron"/></svg></button></div>
           <div id="pendingReportList"></div>
         </article>
         <article class="panel">
@@ -384,7 +385,7 @@ table{font-size:13px;min-width:720px}th{font-size:12px;height:43px;background:#f
   </main>
 </div>
 <dialog class="drawer" id="moderationDialog" aria-labelledby="moderationDetailTitle"><header class="drawer-header"><h2 id="moderationDetailTitle">운영 기록 상세</h2><button class="icon-button" data-close="moderationDialog" aria-label="운영 기록 상세 닫기"><svg><use href="#i-close"/></svg></button></header><div class="drawer-body" id="moderationDetail"></div></dialog>
-<dialog class="drawer channel-drawer" id="channelDialog" aria-labelledby="channelDialogTitle"><header class="drawer-header"><h2 id="channelDialogTitle">전체 채널 <span id="channelDialogCount"></span></h2><button class="icon-button" data-close="channelDialog" aria-label="전체 채널 닫기"><svg><use href="#i-close"/></svg></button></header><div class="drawer-body"><label class="search channel-search"><svg class="icon"><use href="#i-search"/></svg><span class="sr-only">채널 검색</span><input id="channelSearch" type="search" placeholder="채널 이름 검색" autocomplete="off"></label><p class="channel-list-note">채널마다 검토 대기 신고, 포지션 주의, 연동 미완료 인원을 함께 표시합니다.</p><ul class="channel-list" id="channelList"></ul></div></dialog>
+<dialog class="drawer channel-drawer" id="channelDialog" aria-labelledby="channelDialogTitle"><header class="drawer-header"><h2 id="channelDialogTitle">전체 채널 <span id="channelDialogCount"></span></h2><button class="icon-button" data-close="channelDialog" aria-label="전체 채널 닫기"><svg><use href="#i-close"/></svg></button></header><div class="drawer-body"><label class="search channel-search"><svg class="icon"><use href="#i-search"/></svg><span class="sr-only">채널 검색</span><input id="channelSearch" type="search" placeholder="채널 이름 검색" autocomplete="off"></label><p class="channel-list-note">채널마다 미처리 신고, 포지션 주의, 연동 미완료 인원을 함께 표시합니다.</p><ul class="channel-list" id="channelList"></ul></div></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 <script>
 'use strict';
@@ -397,7 +398,7 @@ const statusText = {connected:'연동완료',pending:'거래소 미연동',unreg
 const loginMethods = {email:'이메일 인증 코드',google:'Google'};
 const state = {loggedIn:false,loginMethod:'google',room:'moon',view:'overview',period:'today',query:'',filter:'all',exchange:'all',sort:'warning',page:1,channelSlots:[]};
 const PAGE_SIZE = 10;
-const periodLabels = {today:'오늘 · 10.21 00:00 ~ 14:32 KST', '7d':'최근 7일 · 10.15 ~ 10.21 KST','30d':'최근 30일 · 09.22 ~ 10.21 KST',all:'그룹 개설 이후 · 09.01 ~ 10.21 KST'};
+const periodLabels = {today:'오늘 · 10.21 00:00 ~ 05:32 UTC', '7d':'최근 7일 · 10.15 ~ 10.21 UTC','30d':'최근 30일 · 09.22 ~ 10.21 UTC',all:'그룹 개설 이후 · 09.01 ~ 10.21 UTC'};
 const names = ['서준 팀장','하린','지후','서연','민준','도윤','유나','시우','하은','예린','건우','민서','지안','준서','채원','은우','수아','태오','나래','유진','지민','바다','서우','이안'];
 const exchanges = [{id:'okx',label:'OKX'},{id:'bingx',label:'BingX'},{id:'binance',label:'Binance'}];
 const exchangeSets = [['okx'],['okx','binance'],['bingx'],['okx','bingx','binance'],['binance'],['bingx','binance']];
@@ -473,226 +474,25 @@ const scenarioChannels = [
   {id:'scalp',name:'스캘핑 데일리',intro:'짧은 시간 단위의 매매를 기록합니다.',created:'2026.07.08',seed:'10%',code:'S',p:{seed:20,count:22,pending:.05,unregistered:.05,ex:[.4,.8,.6],pos:[2,5],scale:20000,lossRate:.55,shortRate:.7,counterRate:.7,leverage:[1,2,2],coins:['BTC','ETH','SOL','DOGE','XRP','AVAX'],realizedLoss:.55,reports:5,sanctions:2,pendingShare:.6}}
 ];
 scenarioChannels.forEach(c=>{groups[c.id]={name:c.name,intro:c.intro,created:c.created,seed:c.seed,members:makeScenarioMembers({room:c.id,...c.p})};});
-// Fictional moderation data; access scope and workflow statuses are discussion proposals.
+// Fictional moderation data following the app's report model: open/resolved status, four resolutions, room admin or operator as resolver.
 const reportRecords = [
-  {
-    "id": "R-108",
-    "room": "moon",
-    "target": "민서",
-    "content": "사진",
-    "reason": "spam",
-    "status": "received",
-    "created": "2026.10.21 13:40",
-    "updated": "2026.10.21 13:40",
-    "outcome": "아직 조치 없음",
-    "sanction": null
-  },
-  {
-    "id": "R-107",
-    "room": "moon",
-    "target": "라온",
-    "content": "텍스트 메시지",
-    "reason": "abuse",
-    "status": "received",
-    "created": "2026.10.21 11:25",
-    "updated": "2026.10.21 11:25",
-    "outcome": "아직 조치 없음",
-    "sanction": null
-  },
-  {
-    "id": "R-106",
-    "room": "moon",
-    "target": "별하",
-    "content": "Trade idea",
-    "reason": "investment",
-    "status": "reviewing",
-    "created": "2026.10.20 16:10",
-    "updated": "2026.10.21 09:30",
-    "outcome": "검토 중 · 조치 미결정",
-    "sanction": null
-  },
-  {
-    "id": "R-105",
-    "room": "moon",
-    "target": "초록별",
-    "content": "텍스트 메시지",
-    "reason": "spam",
-    "status": "resolved",
-    "created": "2026.10.19 10:20",
-    "updated": "2026.10.19 15:00",
-    "outcome": "메시지 삭제 · 채널 강퇴",
-    "sanction": "S-104"
-  },
-  {
-    "id": "R-104",
-    "room": "moon",
-    "target": "도윤",
-    "content": "손익 카드",
-    "reason": "other",
-    "status": "dismissed",
-    "created": "2026.10.18 12:00",
-    "updated": "2026.10.19 10:00",
-    "outcome": "위반 근거 미확인 · 조치 없음",
-    "sanction": null
-  },
-  {
-    "id": "R-103",
-    "room": "moon",
-    "target": "한울",
-    "content": "Trade idea",
-    "reason": "investment",
-    "status": "resolved",
-    "created": "2026.10.17 09:40",
-    "updated": "2026.10.18 11:00",
-    "outcome": "커뮤니티 이용 제한",
-    "sanction": "S-103"
-  },
-  {
-    "id": "R-102",
-    "room": "moon",
-    "target": "새벽",
-    "content": "텍스트 메시지",
-    "reason": "spam",
-    "status": "resolved",
-    "created": "2026.10.14 08:00",
-    "updated": "2026.10.14 14:00",
-    "outcome": "메시지 삭제 · 채널 강퇴",
-    "sanction": "S-102"
-  },
-  {
-    "id": "R-101",
-    "room": "moon",
-    "target": "태양",
-    "content": "Trade idea",
-    "reason": "investment",
-    "status": "resolved",
-    "created": "2026.10.12 10:30",
-    "updated": "2026.10.13 09:00",
-    "outcome": "방 운영 기능 제한",
-    "sanction": "S-101"
-  },
-  {
-    "id": "R-204",
-    "room": "alpha",
-    "target": "여울",
-    "content": "텍스트 메시지",
-    "reason": "abuse",
-    "status": "received",
-    "created": "2026.10.21 10:05",
-    "updated": "2026.10.21 10:05",
-    "outcome": "아직 조치 없음",
-    "sanction": null
-  },
-  {
-    "id": "R-203",
-    "room": "alpha",
-    "target": "푸른숲",
-    "content": "텍스트 메시지",
-    "reason": "spam",
-    "status": "resolved",
-    "created": "2026.10.20 09:20",
-    "updated": "2026.10.20 13:00",
-    "outcome": "메시지 삭제 · 채널 강퇴",
-    "sanction": "S-202"
-  },
-  {
-    "id": "R-202",
-    "room": "alpha",
-    "target": "솔빛",
-    "content": "Trade idea",
-    "reason": "investment",
-    "status": "resolved",
-    "created": "2026.10.18 15:10",
-    "updated": "2026.10.19 17:00",
-    "outcome": "YouthMeta 방 개설 자격 회수",
-    "sanction": "S-201"
-  },
-  {
-    "id": "R-201",
-    "room": "alpha",
-    "target": "민준",
-    "content": "사진",
-    "reason": "other",
-    "status": "dismissed",
-    "created": "2026.10.16 10:30",
-    "updated": "2026.10.17 11:00",
-    "outcome": "위반 근거 미확인 · 조치 없음",
-    "sanction": null
-  }
+  {"id":"R-108","room":"moon","target":"민서","content":"사진","reason":"spam","status":"open","created":"2026.10.21 13:40","resolvedAt":null,"resolution":null,"by":null,"message":"외부 거래소 가입 이벤트 홍보 이미지","notes":["같은 이미지를 하루에도 여러 번 올리고 있어요."],"sanction":null},
+  {"id":"R-107","room":"moon","target":"라온","content":"텍스트 메시지","reason":"abuse","status":"open","created":"2026.10.21 11:25","resolvedAt":null,"resolution":null,"by":null,"message":"그것도 모르면서 무슨 매매를 해요. 그냥 나가세요.","notes":[],"sanction":null},
+  {"id":"R-106","room":"moon","target":"별하","content":"텍스트 메시지","reason":"investment","status":"open","created":"2026.10.20 16:10","resolvedAt":null,"resolution":null,"by":null,"message":"이번 SOL 롱은 무조건 30% 갑니다. 원금 손실 날 일 없어요.","notes":["수익을 보장하는 것처럼 말해서 신고합니다.","초보 멤버들이 그대로 따라 들어갈까 걱정돼요."],"sanction":null},
+  {"id":"R-105","room":"moon","target":"초록별","content":"텍스트 메시지","reason":"spam","status":"resolved","created":"2026.10.19 10:20","resolvedAt":"2026.10.19 15:00","resolution":"REMOVE","by":"owner","message":"무료 리딩방 오픈했어요. 프로필 링크로 들어오세요.","notes":["며칠째 같은 홍보를 반복합니다."],"sanction":"S-102"},
+  {"id":"R-104","room":"moon","target":"도윤","content":"손익 카드","reason":"other","status":"resolved","created":"2026.10.18 12:00","resolvedAt":"2026.10.19 10:00","resolution":"NONE","by":"coadmin","message":"BTC/USDT LONG 2x · 실현 손익 +1,240.00 USDT","notes":["수익 인증이 조작된 것 같아요."],"sanction":null},
+  {"id":"R-103","room":"moon","target":"한울","content":"텍스트 메시지","reason":"investment","status":"resolved","created":"2026.10.17 09:40","resolvedAt":"2026.10.18 11:00","resolution":"DELETE","by":"operator","message":"제 유료 채널에 들어오면 매달 수익 보장해 드립니다. 문의는 DM으로 주세요.","notes":["외부 유료 채널로 유도하고 있어요."],"sanction":null},
+  {"id":"R-102","room":"moon","target":"새벽","content":"텍스트 메시지","reason":"spam","status":"resolved","created":"2026.10.14 08:00","resolvedAt":"2026.10.14 14:00","resolution":"REMOVE","by":"owner","message":"시그널 단톡방 링크 공유합니다. 지금 들어오면 무료예요.","notes":[],"sanction":"S-101"},
+  {"id":"R-101","room":"moon","target":"태양","content":"사진","reason":"investment","status":"resolved","created":"2026.10.12 10:30","resolvedAt":"2026.10.13 09:00","resolution":"MESSAGE_DELETED","by":null,"message":"수익률 500% 인증 캡처","notes":["과장된 수익 인증으로 보입니다."],"sanction":null},
+  {"id":"R-204","room":"alpha","target":"여울","content":"텍스트 메시지","reason":"abuse","status":"open","created":"2026.10.21 10:05","resolvedAt":null,"resolution":null,"by":null,"message":"말귀를 못 알아듣네. 한 번만 더 그러면 가만 안 둡니다.","notes":["특정 멤버를 계속 공격합니다."],"sanction":null},
+  {"id":"R-203","room":"alpha","target":"푸른숲","content":"텍스트 메시지","reason":"spam","status":"resolved","created":"2026.10.20 09:20","resolvedAt":"2026.10.20 13:00","resolution":"REMOVE","by":"owner","message":"거래소 가입 코드 공유합니다. 이 코드로 가입하면 보너스 지급!","notes":[],"sanction":"S-201"},
+  {"id":"R-202","room":"alpha","target":"솔빛","content":"텍스트 메시지","reason":"investment","status":"resolved","created":"2026.10.18 15:10","resolvedAt":"2026.10.19 17:00","resolution":"DELETE","by":"coadmin","message":"따로 입금해 주시면 VIP 시그널 방에 초대해 드려요.","notes":["대가를 요구하고 있어요."],"sanction":null},
+  {"id":"R-201","room":"alpha","target":"민준","content":"사진","reason":"other","status":"resolved","created":"2026.10.16 10:30","resolvedAt":"2026.10.17 11:00","resolution":"NONE","by":"owner","message":"차트 분석 메모 이미지","notes":[],"sanction":null}
 ];
 const sanctionRecords = [
-  {
-    "id": "S-104",
-    "room": "moon",
-    "target": "초록별",
-    "type": "room-block",
-    "status": "active",
-    "reason": "반복적인 광고·도배",
-    "authority": "방 관리자",
-    "started": "2026.10.19 15:00",
-    "released": null,
-    "releaseReason": null
-  },
-  {
-    "id": "S-103",
-    "room": "moon",
-    "target": "한울",
-    "type": "community-limit",
-    "status": "active",
-    "reason": "수익 보장 표현 및 외부 유료 채널 유도",
-    "authority": "Supercycl 운영",
-    "started": "2026.10.18 11:00",
-    "released": null,
-    "releaseReason": null
-  },
-  {
-    "id": "S-102",
-    "room": "moon",
-    "target": "새벽",
-    "type": "room-block",
-    "status": "released",
-    "reason": "반복적인 홍보 메시지",
-    "authority": "방 관리자",
-    "started": "2026.10.14 14:00",
-    "released": "2026.10.20 09:00",
-    "releaseReason": "운영 검토 후 채널 차단 해제"
-  },
-  {
-    "id": "S-101",
-    "room": "moon",
-    "target": "태양",
-    "type": "room-operation",
-    "status": "released",
-    "reason": "Trade idea의 수익 보장 표현",
-    "authority": "Supercycl 운영",
-    "started": "2026.10.13 09:00",
-    "released": "2026.10.19 14:00",
-    "releaseReason": "운영 재검토 후 제한 해제"
-  },
-  {
-    "id": "S-202",
-    "room": "alpha",
-    "target": "푸른숲",
-    "type": "room-block",
-    "status": "active",
-    "reason": "반복적인 광고 메시지",
-    "authority": "방 관리자",
-    "started": "2026.10.20 13:00",
-    "released": null,
-    "releaseReason": null
-  },
-  {
-    "id": "S-201",
-    "room": "alpha",
-    "target": "솔빛",
-    "type": "room-eligibility",
-    "status": "active",
-    "reason": "별도 대가 요구 및 외부 채널 유도",
-    "authority": "YouthMeta",
-    "started": "2026.10.19 17:00",
-    "released": null,
-    "releaseReason": null
-  }
+  {"id":"S-102","room":"moon","target":"초록별","type":"room-block","status":"active","reason":"반복적인 광고·도배","authority":"방 관리자","started":"2026.10.19 15:00","released":null,"releaseReason":null},
+  {"id":"S-101","room":"moon","target":"새벽","type":"room-block","status":"released","reason":"반복적인 홍보 메시지","authority":"방 관리자","started":"2026.10.14 14:00","released":"2026.10.20 09:00","releaseReason":"방 관리자가 차단 해제"},
+  {"id":"S-201","room":"alpha","target":"푸른숲","type":"room-block","status":"active","reason":"반복적인 광고 메시지","authority":"방 관리자","started":"2026.10.20 13:00","released":null,"releaseReason":null}
 ];
 
 const moderationFilter={query:'',status:'all',type:'all',sort:'priority',page:1};
@@ -701,43 +501,54 @@ function makeModeration(channel) {
   const p=channel.p,rand=mulberry32(p.seed*7+1),pick=list=>list[Math.floor(rand()*list.length)];
   const members=groups[channel.id].members.filter(m=>m.role==='member').map(m=>m.name);
   const stamp=minutesAgo=>{const d=new Date(Date.UTC(2026,9,21,14,30)-minutesAgo*60000),z=n=>String(n).padStart(2,'0');return `${d.getUTCFullYear()}.${z(d.getUTCMonth()+1)}.${z(d.getUTCDate())} ${z(d.getUTCHours())}:${z(d.getUTCMinutes())}`;};
-  const typeRoll=()=>{const r=rand();return r<.5?'room-block':r<.7?'community-limit':r<.9?'room-operation':'room-eligibility';};
-  const meta={'room-block':{authority:'방 관리자',outcome:'메시지 삭제 · 채널 강퇴',reasons:['spam','abuse'],text:['반복적인 광고·도배','다른 멤버에 대한 반복적인 욕설']},'community-limit':{authority:'Supercycl 운영',outcome:'커뮤니티 이용 제한',reasons:['investment','spam'],text:['수익 보장 표현 및 외부 유료 채널 유도','별도 대가 요구 및 외부 채널 유도']},'room-operation':{authority:'Supercycl 운영',outcome:'방 운영 기능 제한',reasons:['investment'],text:['Trade idea의 수익 보장 표현','허위 수익 인증 반복']},'room-eligibility':{authority:'YouthMeta',outcome:'YouthMeta 방 개설 자격 회수',reasons:['other'],text:['반복적인 운영 정책 위반']}};
+  const blockReasons=['반복적인 광고·도배','다른 멤버에 대한 반복적인 욕설','외부 유료 채널 유도'];
   const sanctions=Array.from({length:p.sanctions},(_,n)=>{
-    const type=typeRoll(),active=rand()<.6,startedAgo=120+Math.floor(rand()*60*24*45),releasedAgo=Math.floor(startedAgo*rand()*.8);
-    const target=type==='room-block'&&active?pick(formerMembers):type==='room-block'?pick([...formerMembers,...members]):pick(members.length?members:formerMembers);
-    return {id:`S-${channel.code}${101+n}`,room:channel.id,target,type,status:active?'active':'released',reason:pick(meta[type].text),authority:meta[type].authority,started:stamp(startedAgo),released:active?null:stamp(releasedAgo),releaseReason:active?null:type==='room-block'?'운영 검토 후 채널 차단 해제':'운영 재검토 후 제한 해제',_ago:startedAgo};
+    const active=rand()<.6,startedAgo=120+Math.floor(rand()*60*24*45),releasedAgo=Math.floor(startedAgo*rand()*.8);
+    const target=active?pick(formerMembers):pick([...formerMembers,...members]);
+    return {id:`S-${channel.code}${101+n}`,room:channel.id,target,type:'room-block',status:active?'active':'released',reason:pick(blockReasons),authority:'방 관리자',started:stamp(startedAgo),released:active?null:stamp(releasedAgo),releaseReason:active?null:'방 관리자가 차단 해제',_ago:startedAgo};
   });
   sanctions.sort((a,b)=>b._ago-a._ago).forEach((r,n)=>{r.id=`S-${channel.code}${101+n}`;});
   const unlinked=sanctions.slice();
+  const sample=(content,reason)=>content==='사진'?pick(photoSamples):content==='손익 카드'?pick(pnlCardSamples):pick(textSamples[reason]);
+  const notes=reason=>{const n=Math.floor(rand()*3),pool=noteSamples[reason].slice();return Array.from({length:n},()=>pool.splice(Math.floor(rand()*pool.length),1)[0]).filter(Boolean);};
+  const admin=()=>rand()<.35?'coadmin':'owner';
   const reports=Array.from({length:p.reports},(_,n)=>{
-    const id=`R-${channel.code}${101+n}`,content=pick(['텍스트 메시지','텍스트 메시지','사진','Trade idea','손익 카드']);
+    const id=`R-${channel.code}${101+n}`,content=pick(['텍스트 메시지','텍스트 메시지','사진','손익 카드']);
     const pending=n<Math.round(p.reports*p.pendingShare);
     if(!pending&&unlinked.length){
-      const linked=unlinked.shift(),createdAgo=linked._ago+30+Math.floor(rand()*900);
-      return {id,room:channel.id,target:linked.target,content,reason:pick(meta[linked.type].reasons),status:'resolved',created:stamp(createdAgo),updated:linked.started,outcome:meta[linked.type].outcome,sanction:linked.id};
+      const linked=unlinked.shift(),createdAgo=linked._ago+30+Math.floor(rand()*900),reason=pick(['spam','abuse']);
+      return {id,room:channel.id,target:linked.target,content,reason,status:'resolved',created:stamp(createdAgo),resolvedAt:linked.started,resolution:'REMOVE',by:admin(),message:sample(content,reason),notes:notes(reason),sanction:linked.id};
     }
     const createdAgo=pending?10+Math.floor(rand()*60*24*4):60*24+Math.floor(rand()*60*24*40);
-    const status=pending?(rand()<.55?'received':'reviewing'):'dismissed',updatedAgo=status==='received'?createdAgo:Math.max(5,createdAgo-30-Math.floor(rand()*600));
-    return {id,room:channel.id,target:pick(members.length&&rand()<.75?members:formerMembers),content,reason:pick(['spam','abuse','investment','other']),status,created:stamp(createdAgo),updated:stamp(updatedAgo),outcome:status==='received'?'아직 조치 없음':status==='reviewing'?'검토 중 · 조치 미결정':'위반 근거 미확인 · 조치 없음',sanction:null};
+    const reason=pick(['spam','abuse','investment','other']),resolution=pending?null:pick(['DELETE','NONE','NONE','MESSAGE_DELETED']);
+    const resolvedAgo=Math.max(5,createdAgo-30-Math.floor(rand()*600));
+    return {id,room:channel.id,target:pick(members.length&&rand()<.75?members:formerMembers),content,reason,status:pending?'open':'resolved',created:stamp(createdAgo),resolvedAt:pending?null:stamp(resolvedAgo),resolution,by:!resolution||resolution==='MESSAGE_DELETED'?null:rand()<.1?'operator':admin(),message:sample(content,reason),notes:notes(reason),sanction:null};
   });
   reports.sort((a,b)=>a.created.localeCompare(b.created)).forEach((r,n)=>{r.id=`R-${channel.code}${101+n}`;});
   return {reports,sanctions:sanctions.map(({_ago,...r})=>r)};
 }
+const textSamples={spam:['무료 리딩방 오픈했어요. 프로필 링크로 들어오세요.','이 코드로 가입하면 수수료 50% 환급! 오늘까지만.','시그널 단톡방 링크 공유합니다. 선착순 30명.'],abuse:['그것도 모르면서 무슨 매매를 해요. 그냥 나가세요.','손절도 못 하는 사람은 조용히 있어요.','또 헛소리하네. 말 섞기도 싫다.'],investment:['이번 롱은 무조건 30% 갑니다. 손실 날 일 없어요.','제 방식대로만 하면 원금 보장됩니다.','따로 입금하시면 VIP 시그널 드려요.'],other:['이 방 운영 방식 너무 별로네요.','다른 방 분석을 출처 없이 그대로 가져왔어요.','오늘 장 끝나고 다들 단톡방으로 오세요.']};
+const photoSamples=['수익률 인증 캡처','외부 거래소 가입 이벤트 홍보 이미지','차트 분석 메모 이미지','메신저 대화 캡처'];
+const pnlCardSamples=['BTC/USDT LONG 2x · 실현 손익 +1,240.00 USDT','ETH/USDT SHORT 1x · 실현 손익 +860.50 USDT','SOL/USDT LONG 2x · 실현 손익 +3,415.20 USDT'];
+const noteSamples={spam:['같은 홍보를 여러 번 올리고 있어요.','외부 링크로 유도합니다.','가입 코드를 계속 붙여 넣어요.'],abuse:['특정 멤버를 계속 공격합니다.','욕설이 반복돼요.','분위기가 너무 험악해졌어요.'],investment:['수익을 보장하는 것처럼 말해요.','초보 멤버들이 따라 들어갈까 걱정돼요.','대가를 요구하고 있어요.'],other:['방 분위기를 흐립니다.','확인 부탁드려요.','다른 채널 홍보 같아요.']};
 scenarioChannels.forEach(c=>{const m=makeModeration(c);reportRecords.push(...m.reports);sanctionRecords.push(...m.sanctions);});
 const reportReasons={spam:'스팸 또는 사기',abuse:'괴롭힘 또는 욕설',investment:'오해를 부르는 투자 주장',other:'기타'};
-const reportStatuses={received:'접수',reviewing:'검토 중',resolved:'조치 완료',dismissed:'조치 없음'};
+const reportStatuses={open:'미처리',resolved:'처리됨'};
+const resolutionLabels={DELETE:'메시지 삭제',REMOVE:'내보내기',NONE:'조치 없음',MESSAGE_DELETED:'메시지가 삭제됨'};
+const resolutionDescriptions={DELETE:'신고된 메시지를 삭제했습니다.',REMOVE:'작성자를 채널에서 내보냈습니다. 같은 채널에 다시 참여할 수 없습니다.',NONE:'조치 없이 신고를 닫았습니다. 메시지와 작성자는 그대로입니다.',MESSAGE_DELETED:'신고된 메시지가 채팅에서 먼저 삭제되어 처리됨으로 옮겨졌습니다.'};
 const sanctionStatuses={active:'적용 중',released:'해제됨'};
-const sanctionTypes={'room-block':'채널 강퇴·재참여 차단','community-limit':'커뮤니티 이용 제한','room-operation':'방 운영 기능 제한','room-eligibility':'방 개설 자격 회수'};
+const sanctionTypes={'room-block':'채널 강퇴·재참여 차단'};
 const roomReports=()=>reportRecords.filter(r=>r.room===state.room);
 const roomSanctions=()=>sanctionRecords.filter(r=>r.room===state.room);
-const pendingReports=()=>roomReports().filter(r=>r.status==='received'||r.status==='reviewing');
+const pendingReports=()=>roomReports().filter(r=>r.status==='open');
+const reportOutcome=r=>r.status==='open'?'아직 조치 없음':resolutionLabels[r.resolution];
+const reportResolver=r=>{if(r.status==='open')return '처리 전';if(!r.by)return '자동 처리';if(r.by==='operator')return '운영자';const admin=groups[r.room].members.find(m=>m.role===r.by);return `${admin?admin.name+' ':''}(${r.by==='owner'?'방장':'부방장'})`;};
 const activeSanctions=()=>roomSanctions().filter(r=>r.status==='active');
 const activeSanctionUsers=(type)=>new Set(activeSanctions().filter(r=>!type||r.type===type).map(r=>r.target)).size;
 const isModeration=()=>state.view==='reports'||state.view==='sanctions';
-const recordBadge=status=>`<span class="pill ${({received:'amber',reviewing:'blue',resolved:'green',dismissed:'gray',active:'red',released:'gray'})[status]}">${escapeHTML(reportStatuses[status]||sanctionStatuses[status])}</span>`;
-const sanctionScope=r=>({'room-block':groups[r.room].name+' 한정','community-limit':'커뮤니티 전체','room-operation':groups[r.room].name+'의 방 운영','room-eligibility':'새 방 개설 자격'})[r.type];
-const sanctionEffect=r=>({'room-block':'채널에서 퇴장 처리되며, 차단을 해제하기 전까지 같은 채널에 다시 참여할 수 없습니다. 다른 채널의 참여에는 영향을 주지 않습니다.','community-limit':'계정의 커뮤니티 이용을 제한하는 조치입니다.','room-operation':'Trade idea 발행 등 방 운영 기능을 제한하는 조치입니다.','room-eligibility':'Supercycl의 요청을 받아 YouthMeta가 새 방 개설 자격을 회수하는 조치입니다. 이미 운영 중인 방의 방장 역할과는 별개입니다.'})[r.type];
+const recordBadge=status=>`<span class="pill ${({open:'amber',resolved:'green',active:'red',released:'gray'})[status]}">${escapeHTML(reportStatuses[status]||sanctionStatuses[status])}</span>`;
+const sanctionScope=r=>groups[r.room].name+' 한정';
+const sanctionEffect=()=>'채널에서 퇴장 처리되며, 차단을 해제하기 전까지 같은 채널에 다시 참여할 수 없습니다. 다른 채널의 참여에는 영향을 주지 않습니다.';
 function resetModerationFilters(){
   Object.assign(moderationFilter,{query:'',status:'all',type:'all',sort:'priority',page:1});
   $('moderationSearch').value='';$('moderationType').value='all';$('moderationSort').value='priority';
@@ -745,33 +556,33 @@ function resetModerationFilters(){
 function renderOperationsOverview(){
   const reports=pendingReports(),active=activeSanctions(),members=currentGroup().members;
   const disconnected=members.filter(m=>m.status!=='connected').length,warnings=warningMembers();
-  setNavCount('navReportCount',reports.length,`검토 대기 신고 ${reports.length}건`);
+  setNavCount('navReportCount',reports.length,`미처리 신고 ${reports.length}건`);
   setNavCount('navSanctionCount',activeSanctionUsers(),`적용 중 제재 대상 ${activeSanctionUsers()}명`);
   const metric=(key,label,value,unit,description,symbol,tone='')=>`<button class="metric ${tone}" data-shortcut="${key}"><span class="metric-label">${icon(symbol)}${label}</span><span class="metric-value num">${value}<small>${unit}</small></span><span class="metric-footer"><span>${description}</span>${icon('chevron')}</span></button>`;
   $('moderationOverviewCards').innerHTML=
-    metric('reports','검토 대기 신고',reports.length,'건',`접수 ${reports.filter(r=>r.status==='received').length} · 검토 중 ${reports.filter(r=>r.status==='reviewing').length}`,'flag','pending')+
+    metric('reports','미처리 신고',reports.length,'건',`전체 신고 ${roomReports().length}건 중`,'flag','pending')+
     metric('sanctions','적용 중 제재',activeSanctionUsers(),'명',`현재 적용 중인 조치 ${active.length}건`,'shield');
   $('memberOverviewCards').innerHTML=
     metric('disconnected','연동 미완료',disconnected,'명',`전체 멤버 ${members.length}명 중`,'users')+
     metric('alerts','포지션 주의',warnings.length,'명',`모니터링 대상 ${eligible().length}명 중`,'alert');
   $('queueCount').textContent=`${reports.length}건`;$('focusWarningCount').textContent=`${warnings.length}명`;
   const queued=[...reports].sort((a,b)=>a.created.localeCompare(b.created)).slice(0,3);
-  $('pendingReportList').innerHTML=queued.map(r=>`<button class="queue-row" data-report="${r.id}" aria-label="${r.id} ${escapeHTML(r.target)} 신고 상세 보기"><span class="queue-icon">${icon('flag')}</span><span class="queue-copy"><strong>${escapeHTML(reportReasons[r.reason])}</strong><span>${escapeHTML(r.target)} <span class="queue-separator">/</span> ${r.id} <span class="queue-separator">/</span> ${r.created.slice(5)}</span></span>${recordBadge(r.status)}${icon('chevron')}</button>`).join('')||'<div class="empty"><h3>검토 대기 신고가 없습니다</h3><p>전체 신고 이력은 신고 현황에서 확인하세요.</p></div>';
+  $('pendingReportList').innerHTML=queued.map(r=>`<button class="queue-row" data-report="${r.id}" aria-label="${r.id} ${escapeHTML(r.target)} 신고 상세 보기"><span class="queue-icon">${icon('flag')}</span><span class="queue-copy"><strong>${escapeHTML(reportReasons[r.reason])}</strong><span>${escapeHTML(r.target)} <span class="queue-separator">/</span> ${r.id} <span class="queue-separator">/</span> ${r.created.slice(5)}</span></span>${recordBadge(r.status)}${icon('chevron')}</button>`).join('')||'<div class="empty"><h3>미처리 신고가 없습니다</h3><p>전체 신고 이력은 신고 현황에서 확인하세요.</p></div>';
 }
 function matchesModerationStatus(record,status){
-  return status==='all'||(status==='pending'?['received','reviewing'].includes(record.status):record.status===status);
+  return status==='all'||record.status===status;
 }
 function openShortcut(key){
   const view={reports:'reports',sanctions:'sanctions',disconnected:'members',members:'members',alerts:'alerts'}[key];
   if(!view)return;state.view=view;resetFilters();
-  if(key==='reports')moderationFilter.status='pending';
+  if(key==='reports')moderationFilter.status='open';
   if(key==='sanctions')moderationFilter.status='active';
   if(key==='disconnected'){state.filter='disconnected';$('connectionFilter').value='disconnected';}
   render();window.scrollTo(0,0);$('pageTitle').focus({preventScroll:true});
 }
 function filteredModerationRecords(){
   const reporting=state.view==='reports',query=moderationFilter.query.trim().toLocaleLowerCase('ko');
-  const priority=reporting?{received:0,reviewing:1,resolved:2,dismissed:2}:{active:0,released:1};
+  const priority=reporting?{open:0,resolved:1}:{active:0,released:1};
   return (reporting?roomReports():roomSanctions()).filter(r=>matchesModerationStatus(r,moderationFilter.status)&&(moderationFilter.type==='all'||r[reporting?'reason':'type']===moderationFilter.type)&&`${r.id} ${r.target}`.toLocaleLowerCase('ko').includes(query)).sort((a,b)=>{
     const chronological=(b.created||b.started).localeCompare(a.created||a.started);
     if(moderationFilter.sort==='oldest')return -chronological;
@@ -784,10 +595,10 @@ function renderModeration(){
   const stat=(label,value,unit,description,emphasis=false)=>`<article class="moderation-stat ${emphasis?'emphasis':''}"><span class="moderation-stat-label">${escapeHTML(label)}</span><div class="moderation-stat-number num">${value}<small>${unit}</small></div><p>${escapeHTML(description)}</p></article>`;
   $('moderationSummaryTitle').textContent=reporting?'신고 처리 요약':'제재 적용 요약';
   $('moderationStats').innerHTML=reporting?
-    stat('전체 신고',all.length,'건','현재 채널 · 전체 기간')+stat('접수·검토 중',pendingReports().length,'건',`접수 ${all.filter(r=>r.status==='received').length}건 · 검토 중 ${all.filter(r=>r.status==='reviewing').length}건`,true)+stat('검토 종료',all.filter(r=>['resolved','dismissed'].includes(r.status)).length,'건',`조치 완료 ${all.filter(r=>r.status==='resolved').length}건 · 조치 없음 ${all.filter(r=>r.status==='dismissed').length}건`):
-    stat('적용 중 대상',activeSanctionUsers(),'명',`적용 중 제재 ${activeSanctions().length}건`,true)+stat('채널 재참여 차단',activeSanctionUsers('room-block'),'명','현재 채널에서 차단이 유지 중인 대상')+stat('해제 기록',all.filter(r=>r.status==='released').length,'건','채널 차단 해제 시 자동 복귀하지 않음');
+    stat('전체 신고',all.length,'건','현재 채널 · 전체 기간')+stat('미처리',pendingReports().length,'건','방장·부방장의 처리가 필요한 신고',true)+stat('처리됨',all.filter(r=>r.status==='resolved').length,'건',Object.entries(resolutionLabels).map(([key,label])=>[label,all.filter(r=>r.resolution===key).length]).filter(([,n])=>n).map(([label,n])=>`${label} ${n}건`).join(' · ')||'처리한 신고 없음'):
+    stat('전체 제재 기록',all.length,'건','현재 채널 · 전체 기간')+stat('채널 재참여 차단',activeSanctionUsers(),'명','현재 차단이 유지 중인 대상',true)+stat('해제 기록',all.filter(r=>r.status==='released').length,'건','차단을 해제해도 자동 복귀하지 않음');
 
-  const statusOptions=reporting?{all:'전체',pending:'검토 대기',...reportStatuses}:{all:'전체',...sanctionStatuses};
+  const statusOptions=reporting?{all:'전체',...reportStatuses}:{all:'전체',...sanctionStatuses};
   const typeOptions=reporting?reportReasons:sanctionTypes;
   const focusedStatus=document.activeElement?.dataset.modStatus;
   $('moderationTabs').innerHTML=Object.entries(statusOptions).map(([key,label])=>`<button class="status-tab ${moderationFilter.status===key?'active':''}" data-mod-status="${key}" aria-pressed="${moderationFilter.status===key}">${label}<span>${all.filter(r=>matchesModerationStatus(r,key)).length}</span></button>`).join('');
@@ -797,12 +608,13 @@ function renderModeration(){
     $('moderationType').dataset.view=state.view;
   }
   $('moderationTypeLabel').textContent=reporting?'신고 사유':'제재 종류';
+  $('moderationType').closest('.filter-control').hidden=Object.keys(typeOptions).length<2;
   $('moderationType').value=moderationFilter.type;$('moderationSort').value=moderationFilter.sort;
-  $('moderationSort').options[0].textContent=reporting?'검토 대기 우선':'적용 중 우선';
+  $('moderationSort').options[0].textContent=reporting?'미처리 우선':'적용 중 우선';
   $('resetModerationFilters').hidden=!moderationFilter.query&&moderationFilter.status==='all'&&moderationFilter.type==='all'&&moderationFilter.sort==='priority';
   $('moderationTableTitle').textContent=reporting?'신고 기록':'제재 기록';
   $('moderationTableCaption').textContent=`${currentGroup().name}의 ${reporting?'신고':'제재'} 기록`;
-  $('moderationTableDescription').textContent=reporting?'전체 기간의 신고 기록입니다. 신고자 정보는 공개하지 않습니다.':'선택한 채널과 관련된 조치입니다. 제재마다 적용 범위가 다릅니다.';
+  $('moderationTableDescription').textContent=reporting?'전체 기간의 신고 기록입니다. 신고자 정보는 표시하지 않습니다.':'선택한 채널의 강퇴·재참여 차단 기록입니다.';
   const headers=reporting?['신고 번호 · 접수일','대상 · 콘텐츠','신고 사유','처리 상태','조치 결과','상세']:['제재 번호 · 적용일','대상','제재 종류 · 적용 범위','현재 상태','시행 주체','상세'];
   $('moderationTableHead').innerHTML='<tr>'+headers.map(h=>`<th scope="col">${h}</th>`).join('')+'</tr>';
   const reasonLabel=reporting?'신고 사유':'제재 종류',outcomeLabel=reporting?'조치 결과':'시행 주체';
@@ -811,12 +623,12 @@ function renderModeration(){
   const start=(moderationFilter.page-1)*MOD_PAGE_SIZE;
   $('moderationRows').innerHTML=list.slice(start,start+MOD_PAGE_SIZE).map(r=>{
     const type=reporting?'report':'sanction';
-    return `<tr><td><button class="record-id record-link" data-${type}="${r.id}" aria-label="${r.id} ${escapeHTML(r.target)} 상세 보기">${r.id}</button><time class="record-date">${r.created||r.started}</time></td><td><span class="record-person">${escapeHTML(r.target)}</span>${reporting?`<span class="record-secondary">${escapeHTML(r.content)}</span>`:''}</td><td data-label="${reasonLabel}">${escapeHTML(reporting?reportReasons[r.reason]:sanctionTypes[r.type])}${reporting?'':`<span class="record-secondary">${escapeHTML(sanctionScope(r))}</span>`}</td><td>${recordBadge(r.status)}</td><td data-label="${outcomeLabel}"><span class="record-outcome">${escapeHTML(reporting?r.outcome:r.authority)}</span></td><td><button class="record-detail-button" data-${type}="${r.id}" aria-label="${r.id} ${escapeHTML(r.target)} ${reporting?'신고':'제재'} 상세 보기">보기 ${icon('chevron')}</button></td></tr>`;
+    return `<tr><td><button class="record-id record-link" data-${type}="${r.id}" aria-label="${r.id} ${escapeHTML(r.target)} 상세 보기">${r.id}</button><time class="record-date">${r.created||r.started}</time></td><td><span class="record-person">${escapeHTML(r.target)}</span>${reporting?`<span class="record-secondary">${escapeHTML(r.content)}</span>`:''}</td><td data-label="${reasonLabel}">${escapeHTML(reporting?reportReasons[r.reason]:sanctionTypes[r.type])}${reporting?'':`<span class="record-secondary">${escapeHTML(sanctionScope(r))}</span>`}</td><td>${recordBadge(r.status)}</td><td data-label="${outcomeLabel}"><span class="record-outcome">${escapeHTML(reporting?reportOutcome(r):r.authority)}</span></td><td><button class="record-detail-button" data-${type}="${r.id}" aria-label="${r.id} ${escapeHTML(r.target)} ${reporting?'신고':'제재'} 상세 보기">보기 ${icon('chevron')}</button></td></tr>`;
   }).join('');
   $('moderationEmpty').hidden=list.length>0;
   $('moderationCount').textContent=`총 ${list.length}건${list.length?` 중 ${start+1} ~ ${Math.min(start+MOD_PAGE_SIZE,list.length)}건`:''}`;
   $('moderationPagination').innerHTML=`<button data-mod-page="${moderationFilter.page-1}" aria-label="이전 기록 페이지" ${moderationFilter.page===1?'disabled':''}>${icon('back')}</button>${pageItems(moderationFilter.page,pages).map(n=>n===null?'<span class="pagination-gap" aria-hidden="true">…</span>':`<button data-mod-page="${n}" aria-label="기록 ${n}페이지" ${n===moderationFilter.page?'class="active" aria-current="page"':''}>${n}</button>`).join('')}<button data-mod-page="${moderationFilter.page+1}" aria-label="다음 기록 페이지" ${moderationFilter.page===pages?'disabled':''}>${icon('chevron')}</button>`;
-  $('moderationPolicy').innerHTML=reporting?'<div><strong>신고자의 정보는 비공개</strong>신고자 신원과 신고 메모·원문·첨부는 이 뷰어에 제공하지 않습니다. 신고만으로 메시지가 자동 숨김·삭제되지는 않습니다.</div><div><strong>심사 주체와 공개 범위</strong>신고는 Supercycl 운영이 심사합니다. 방 관리자가 심사하는 화면은 아니며, 신고자에게 결과 알림을 보내지 않습니다.</div>':'<div><strong>채널 차단과 개인 차단은 별개</strong>채널 강퇴는 퇴장과 해당 채널의 재참여 차단을 뜻합니다. 멤버가 자신의 화면에서 메시지를 가리는 개인 차단은 여기에 집계하지 않습니다.</div><div><strong>이곳에서는 이력만 확인합니다</strong>제재 적용·해제·기간 변경 기능은 없습니다. 포지션의 역주문·손실 경고도 제재에 포함하지 않습니다.</div>';
+  $('moderationPolicy').innerHTML=reporting?'<div><strong>신고자 정보는 비공개</strong>신고자 정보는 표시하지 않습니다. 신고된 메시지 원문과 신고 메모는 신고 상세에서 확인합니다. 신고만으로 메시지가 자동 숨김·삭제되지는 않습니다.</div><div><strong>처리 주체</strong>신고는 채널의 방장·부방장이 메시지 삭제, 내보내기, 조치 없음 중 하나로 처리하며 운영자가 처리하기도 합니다. 신고자에게 결과 알림을 보내지 않습니다.</div>':'<div><strong>채널 차단과 개인 차단은 별개</strong>채널 강퇴는 퇴장과 해당 채널의 재참여 차단을 뜻합니다. 멤버가 자신의 화면에서 메시지를 가리는 개인 차단은 여기에 집계하지 않습니다.</div><div><strong>이곳에서는 이력만 확인합니다</strong>제재 적용·해제·기간 변경 기능은 없습니다. 포지션의 역주문·손실 경고도 제재에 포함하지 않습니다.</div>';
 }
 function timelineItem(title,time,description){return `<li><strong>${escapeHTML(title)}</strong><time>${escapeHTML(time)} KST</time><p>${escapeHTML(description)}</p></li>`;}
 function openModerationDetail(kind,id){
@@ -825,22 +637,24 @@ function openModerationDetail(kind,id){
   if(!r)return;
   $('moderationDetailTitle').textContent=reporting?'신고 상세':'제재 상세';
   const field=(label,value)=>`<div class="info-row"><dt>${escapeHTML(label)}</dt><dd>${escapeHTML(value)}</dd></div>`;
-  let fields='',timeline='',related='',note='';
+  let fields='',timeline='',evidence='',related='',note='';
   if(reporting){
-    fields=field('채널',currentGroup().name)+field('신고 대상',r.content)+field('신고 사유',reportReasons[r.reason])+field('접수 시각',r.created+' KST')+field('최근 처리 시각',r.updated+' KST')+field('심사 주체','Supercycl 운영');
-    timeline=timelineItem('신고 접수',r.created,'신고가 접수되었습니다. 접수 자체로 자동 조치하지 않습니다.');
-    if(r.status!=='received')timeline+=timelineItem(reportStatuses[r.status],r.updated,r.status==='reviewing'?'운영 검토 중입니다. 아직 조치는 결정되지 않았습니다.':r.outcome);
+    fields=field('채널',currentGroup().name)+field('신고 대상',r.content)+field('신고 사유',reportReasons[r.reason])+field('접수 시각',r.created+' KST')+field('처리 시각',r.resolvedAt?r.resolvedAt+' KST':'처리 전')+field('처리자',reportResolver(r));
+    timeline=timelineItem('신고 접수',r.created,'신고가 접수되었습니다. 신고만으로 메시지를 숨기거나 삭제하지 않습니다.');
+    if(r.status==='resolved')timeline+=timelineItem(`처리됨 · ${resolutionLabels[r.resolution]}`,r.resolvedAt,`${r.by?reportResolver(r)+' · ':''}${resolutionDescriptions[r.resolution]}`);
+    const deleted=r.resolution==='DELETE'||r.resolution==='MESSAGE_DELETED';
+    evidence=`<section class="detail-section"><h3>신고된 메시지</h3><blockquote class="reported-message">${r.content==='텍스트 메시지'?'':`<span class="pill gray">${escapeHTML(r.content)}</span> `}${escapeHTML(r.message)}</blockquote>${deleted?'<p class="detail-hint">채팅에서 삭제된 메시지입니다. 신고 처리를 위해 원문을 보존합니다.</p>':''}</section><section class="detail-section"><h3>신고 메모 <span class="detail-count">${r.notes.length}건</span></h3>${r.notes.length?`<ul class="report-notes">${r.notes.map(note=>`<li>${escapeHTML(note)}</li>`).join('')}</ul>`:'<p class="detail-hint">신고자가 남긴 메모가 없습니다.</p>'}</section>`;
     if(r.sanction){const linked=roomSanctions().find(item=>item.id===r.sanction);related=`<section class="detail-section"><h3>관련 제재</h3><button class="button related-record" data-sanction="${linked.id}"><span>${linked.id} · ${escapeHTML(sanctionTypes[linked.type])}</span>${icon('chevron')}</button><p class="record-secondary">현재 ${sanctionStatuses[linked.status]} · 신고의 처리 결과와 현재 제재 상태는 별개입니다.</p></section>`;}
-    note='<strong>신고자 보호</strong>신고자 정보와 신고 메모·원문·첨부는 이 뷰어에 포함하지 않습니다. 신고자가 누구인지 상대방이나 방 관리자에게 알리지 않습니다.';
+    note='<strong>신고자 보호</strong>신고자 정보는 표시하지 않습니다. 신고자가 누구인지 메시지 작성자와 방 관리자에게 알리지 않습니다.';
   }else{
     fields=field('관련 채널',currentGroup().name)+field('제재 종류',sanctionTypes[r.type])+field('적용 범위',sanctionScope(r))+field('조치 사유',r.reason)+field('시행 주체',r.authority)+field('적용 시각',r.started+' KST')+field('해제 시각',r.released?r.released+' KST':'해제 기록 없음');
     timeline=timelineItem('제재 적용',r.started,r.authority+' · '+sanctionTypes[r.type]);
     if(r.released)timeline+=timelineItem('제재 해제',r.released,r.releaseReason);
     const linked=roomReports().filter(item=>item.sanction===r.id);
     if(linked.length)related=`<section class="detail-section"><h3>관련 신고</h3>${linked.map(item=>`<button class="button related-record" data-report="${item.id}"><span>${item.id} · ${escapeHTML(reportReasons[item.reason])}</span>${icon('chevron')}</button>`).join('')}</section>`;
-    note=r.type==='room-block'?'<strong>해제는 재참여를 허용하는 것</strong>차단을 해제해도 채널에 자동으로 복귀하지 않습니다. 방장·부방장은 강퇴 대상이 아니며 부방장을 내보내려면 먼저 역할을 해제해야 합니다.':'<strong>운영 제재는 이력만 조회합니다</strong>제한 범위와 해제 기준은 운영 정책을 따르며, 이 화면에서는 제재를 적용하거나 해제할 수 없습니다.';
+    note='<strong>해제는 재참여를 허용하는 것</strong>차단을 해제해도 채널에 자동으로 복귀하지 않습니다. 방장·부방장은 강퇴 대상이 아니며 부방장을 내보내려면 먼저 역할을 해제해야 합니다.';
   }
-  $('moderationDetail').innerHTML=`<p class="moderation-detail-kicker">${r.id} · ${currentGroup().name}</p><h3 class="moderation-person">${escapeHTML(r.target)}</h3><div class="flex">${recordBadge(r.status)}</div><div class="moderation-detail-summary"><h3>${reporting?'조치 결과':'적용 범위와 효과'}</h3><p>${escapeHTML(reporting?r.outcome:(r.status==='released'?'현재 해제된 제재입니다. 아래는 적용 당시의 범위입니다. ':'')+sanctionEffect(r))}</p></div><dl class="moderation-fields">${fields}</dl><section class="detail-section"><h3>처리 이력</h3><ol class="moderation-timeline">${timeline}</ol></section>${related}<div class="moderation-detail-note">${note}</div><div class="drawer-readonly flex">${icon('eye')}기록 조회만 가능합니다. 처리·제재·해제 기능은 제공하지 않습니다.</div>`;
+  $('moderationDetail').innerHTML=`<p class="moderation-detail-kicker">${r.id} · ${currentGroup().name}</p><h3 class="moderation-person">${escapeHTML(r.target)}</h3><div class="flex">${recordBadge(r.status)}</div><div class="moderation-detail-summary"><h3>${reporting?'조치 결과':'적용 범위와 효과'}</h3><p>${escapeHTML(reporting?reportOutcome(r):(r.status==='released'?'현재 해제된 제재입니다. 아래는 적용 당시의 범위입니다. ':'')+sanctionEffect(r))}</p></div><dl class="moderation-fields">${fields}</dl>${evidence}<section class="detail-section"><h3>처리 이력</h3><ol class="moderation-timeline">${timeline}</ol></section>${related}<div class="moderation-detail-note">${note}</div><div class="drawer-readonly flex">${icon('eye')}기록 조회만 가능합니다. 처리·제재·해제 기능은 제공하지 않습니다.</div>`;
   const dialog=$('moderationDialog');if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
   dialog.querySelector('[data-close]').focus({preventScroll:true});
 }
@@ -915,7 +729,7 @@ function renderChannelPicker() {
 }
 function roomStats(id) {
   const members=groups[id].members;
-  return {pending:reportRecords.filter(r=>r.room===id&&['received','reviewing'].includes(r.status)).length,warnings:members.filter(m=>m.role==='member'&&m.status==='connected'&&m.warnings.length).length,disconnected:members.filter(m=>m.status!=='connected').length};
+  return {pending:reportRecords.filter(r=>r.room===id&&r.status==='open').length,warnings:members.filter(m=>m.role==='member'&&m.status==='connected'&&m.warnings.length).length,disconnected:members.filter(m=>m.status!=='connected').length};
 }
 function renderChannelList() {
   const query=$('channelSearch').value.trim().toLocaleLowerCase('ko'),all=Object.keys(groups);
@@ -924,7 +738,7 @@ function renderChannelList() {
   const stat=(label,value,tone)=>`<span class="${value?tone:'is-zero'}">${label} <b class="num">${value}</b></span>`;
   $('channelList').innerHTML=ids.map(id=>{
     const g=groups[id],s=roomStats(id),current=id===state.room,name=escapeHTML(g.name);
-    return `<li><button type="button" class="channel-row ${current?'active':''}" data-room="${id}" ${current?'aria-current="true"':''}><span class="channel-symbol" aria-hidden="true">${name.slice(0,1)}</span><span class="channel-row-main"><strong>${name}</strong><span>멤버 ${g.members.length}명 · 개설 ${g.created}</span><span class="channel-row-stats">${stat('대기 신고',s.pending,'is-pending')}${stat('포지션 주의',s.warnings,'is-alert')}${stat('연동 미완료',s.disconnected,'is-muted')}</span></span>${current?'<span class="pill green">조회 중</span>':icon('chevron','channel-action')}</button></li>`;
+    return `<li><button type="button" class="channel-row ${current?'active':''}" data-room="${id}" ${current?'aria-current="true"':''}><span class="channel-symbol" aria-hidden="true">${name.slice(0,1)}</span><span class="channel-row-main"><strong>${name}</strong><span>멤버 ${g.members.length}명 · 개설 ${g.created}</span><span class="channel-row-stats">${stat('미처리 신고',s.pending,'is-pending')}${stat('포지션 주의',s.warnings,'is-alert')}${stat('연동 미완료',s.disconnected,'is-muted')}</span></span>${current?'<span class="pill green">조회 중</span>':icon('chevron','channel-action')}</button></li>`;
   }).join('')||'<li class="empty"><h3>검색 결과가 없습니다</h3><p>채널 이름을 다시 확인해 주세요.</p></li>';
 }
 function openChannelList() {
